@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  # DOBA Frontend Application
+  doba-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_NETWORK=local
+        - NEXT_PUBLIC_RPC_ENDPOINT=ws://substrate-node:9944
+        - NEXT_PUBLIC_IPFS_PROVIDER=pinata
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - substrate-node
+    networks:
+      - doba-network
+    restart: unless-stopped
+
+  # Local Substrate Contracts Node
+  substrate-node:
+    image: paritytech/contracts-node:latest
+    ports:
+      - "9944:9944"
+      - "9933:9933"
+      - "30333:30333"
+    command: [
+      "--dev",
+      "--ws-external",
+      "--rpc-external", 
+      "--rpc-cors=all",
+      "--rpc-methods=unsafe",
+      "--ws-port=9944",
+      "--rpc-port=9933"
+    ]
+    networks:
+      - doba-network
+    restart: unless-stopped
+    volumes:
+      - substrate-data:/data
+
+  # IPFS Node (optional local IPFS)
+  ipfs:
+    image: ipfs/kubo:latest
+    ports:
+      - "5001:5001"
+      - "8080:8080"
+    environment:
+      - IPFS_PROFILE=server
+    volumes:
+      - ipfs-data:/data/ipfs
+    networks:
+      - doba-network
+    restart: unless-stopped
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - doba-frontend
+    networks:
+      - doba-network
+    restart: unless-stopped
+
+networks:
+  doba-network:
+    driver: bridge
+
+volumes:
+  substrate-data:
+    driver: local
+  ipfs-data:
+    driver: local
