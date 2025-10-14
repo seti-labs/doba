@@ -9,14 +9,14 @@ import { encodeAddress } from "dedot/utils";
 import {
   ClientConnectionStatus,
   type NetworkId,
-  paseoPeople,
+  paseo,
   usePolkadotClient,
   useTypink,
 } from "typink";
 
 export function useIdentitySearch(
   displayName: string | null | undefined,
-  identityChain: NetworkId = paseoPeople.id
+  identityChain: NetworkId = paseo.id
 ) {
   const { supportedNetworks } = useTypink();
   const network = supportedNetworks.find((n) => n.id === identityChain);
@@ -40,8 +40,8 @@ export function useIdentitySearch(
         // Get all identity entries using Dedot API
         const storageQuery = peopleClient.query.identity
           .identityOf as unknown as {
-          entries(): Promise<[AccountId32, PalletIdentityRegistration][]>;
-        };
+            entries(): Promise<[AccountId32, PalletIdentityRegistration][]>;
+          };
         const entries = await storageQuery.entries();
 
         const MAX_RESULTS = 10;

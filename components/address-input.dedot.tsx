@@ -10,7 +10,7 @@ import {
 import { PolkadotProvider } from "@/lib/polkadot-provider.dedot";
 import { useIdentityOf } from "@/hooks/use-identity-of.dedot";
 import { useIdentitySearch } from "@/hooks/use-search-identity.dedot";
-import { type NetworkId, paseoPeople, usePolkadotClient } from "typink";
+import { type NetworkId, paseo, usePolkadotClient } from "typink";
 import { Input } from "@/components/ui/input";
 
 export type AddressInputProps = Omit<
@@ -20,19 +20,19 @@ export type AddressInputProps = Omit<
 
 export function AddressInput(props: AddressInputProps) {
   return (
-    <ClientOnly fallback={<Input onChange={() => {}} />}>
+    <ClientOnly fallback={<Input onChange={() => { }} />}>
       <AddressInputInner {...props} />
     </ClientOnly>
   );
 }
 
 function AddressInputInner(props: AddressInputProps) {
-  const { status } = usePolkadotClient(props.identityChain ?? paseoPeople.id);
+  const { status } = usePolkadotClient(props.identityChain ?? paseo.id);
 
   const services = useMemo(
     () => ({
       useIdentityOf: (address: string, identityChain?: NetworkId) =>
-        useIdentityOf({ address, chainId: identityChain ?? paseoPeople.id }),
+        useIdentityOf({ address, chainId: identityChain ?? paseo.id }),
       useIdentitySearch,
       clientStatus: status,
       explorerUrl: "",
@@ -44,7 +44,7 @@ function AddressInputInner(props: AddressInputProps) {
     <AddressInputBase
       {...props}
       services={services}
-      identityChain={props.identityChain ?? paseoPeople.id}
+      identityChain={props.identityChain ?? paseo.id}
     />
   );
 }

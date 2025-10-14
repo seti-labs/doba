@@ -9,7 +9,7 @@ import { ClientOnly } from "@/components/client-only";
 import { useIdentityOf } from "@/hooks/use-identity-of.dedot";
 import { PolkadotProvider } from "@/lib/polkadot-provider.dedot";
 import { useMemo } from "react";
-import { polkadotPeople } from "typink";
+import { paseo } from "typink";
 
 export type AccountInfoProps = Omit<AccountInfoBaseProps, "services">;
 
@@ -20,7 +20,7 @@ function AccountInfoInner(props: AccountInfoProps) {
     error,
   } = useIdentityOf({
     address: props.address,
-    chainId: props.chainId || polkadotPeople.id,
+    chainId: props.chainId || paseo.id,
   });
   const services = useMemo(
     () => ({
@@ -35,7 +35,7 @@ function AccountInfoInner(props: AccountInfoProps) {
     <>
       <AccountInfoBase
         services={services}
-        chainId={props.chainId || polkadotPeople.id}
+        chainId={props.chainId || paseo.id}
         {...props}
       />
     </>

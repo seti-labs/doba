@@ -9,7 +9,7 @@ import { type AccountId32Like } from "dedot/codecs";
 import { useMemo } from "react";
 import {
   ClientConnectionStatus,
-  paseoAssetHub,
+  paseo,
   usePolkadotClient,
   type NetworkId,
 } from "typink";
@@ -33,7 +33,7 @@ export function useAssetBalance({
   address,
   enabled = true,
 }: UseAssetBalanceArgs): AssetBalanceResult {
-  const { client, status } = usePolkadotClient(chainId ?? paseoAssetHub.id);
+  const { client, status } = usePolkadotClient(chainId ?? paseo.id);
 
   const isConnected = status === ClientConnectionStatus.Connected;
   const isEnabled =
@@ -111,7 +111,7 @@ export function useAssetBalances(
   args: UseAssetBalancesArgs
 ): AssetBalancesResult {
   const { chainId, assetIds, address, enabled = true } = args;
-  const { client, status } = usePolkadotClient(chainId ?? paseoAssetHub.id);
+  const { client, status } = usePolkadotClient(chainId ?? paseo.id);
 
   const isConnected = status === ClientConnectionStatus.Connected;
   const isEnabled =
@@ -214,7 +214,7 @@ export function useNativeBalance({
   address,
   enabled = true,
 }: UseNativeBalanceArgs): NativeBalanceResult {
-  const { client, status } = usePolkadotClient(chainId ?? paseoAssetHub.id);
+  const { client, status } = usePolkadotClient(chainId ?? paseo.id);
 
   const isConnected = status === ClientConnectionStatus.Connected;
   const isEnabled = enabled && isConnected && !!client && !!address;
