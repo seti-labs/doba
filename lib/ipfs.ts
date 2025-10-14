@@ -4,14 +4,22 @@
 export interface NFTMetadata {
 	name: string;
 	description: string;
-	image: string;
+	image?: string; // Cover art thumbnail (optional)
+	audio: string; // Primary audio file URL
 	attributes?: Array<{
 		trait_type: string;
 		value: string | number;
 	}>;
 	external_url?: string;
 	animation_url?: string;
-	background_color?: string;
+	// Audio-specific metadata
+	duration?: number; // Duration in seconds
+	genre?: string;
+	artist?: string;
+	album?: string;
+	year?: number;
+	bitrate?: string;
+	sample_rate?: number;
 }
 
 export interface IPFSUploadResult {
@@ -145,24 +153,33 @@ export class IPFSService {
 	}
 
 	/**
-	 * Create complete NFT metadata with uploaded image
+	 * Create complete NFT metadata with uploaded audio file and optional cover art
 	 */
-	async createNFTWithMetadata(
-		imageFile: File,
-		metadata: Omit<NFTMetadata, 'image'>
-	): Promise<{ imageResult: IPFSUploadResult; metadataResult: IPFSUploadResult }> {
-		// First upload the image
-		const imageResult = await this.uploadFile(imageFile, `${metadata.name} - Image`);
+	async createAudioNFTWithMetadata(
+		audioFile: File,
+		metadata: Omit<NFTMetadata, 'audio'>,
+		coverArt?: File
+	): Promise<{ audioResult: IPFSUploadResult; metadataResult: IPFSUploadResult; coverArtResult?: IPFSUploadResult }> {
+		// First upload the audio file
+		const audioResult = await this.uploadFile(audioFile, `${metadata.name} - Audio`);
 
-		// Then create and upload metadata with image URL
+		let coverArtResult: IPFSUploadResult | undefined;
+
+		// Upload cover art if provided
+		if (coverArt) {
+			coverArtResult = await this.uploadFile(coverArt, `${metadata.name} - Cover Art`);
+		}
+
+		// Create full metadata with audio URL and optional cover art
 		const fullMetadata: NFTMetadata = {
 			...metadata,
-			image: imageResult.url
+			audio: audioResult.url,
+			image: coverArtResult?.url // Optional cover art
 		};
 
 		const metadataResult = await this.uploadMetadata(fullMetadata);
 
-		return { imageResult, metadataResult };
+		return { audioResult, metadataResult, coverArtResult };
 	}
 }
 
@@ -218,28 +235,29 @@ export function resolveIPFSUrl(ipfsUrl: string, gatewayUrl = 'https://ipfs.io/ip
  * Validate file before IPFS upload
  */
 export function validateFileForUpload(file: File): { valid: boolean; error?: string } {
-	const maxSize = 10 * 1024 * 1024; // 10MB
-	const allowedTypes = [
-		'image/jpeg',
-		'image/jpg',
-		'image/png',
-		'image/gif',
-		'image/svg+xml',
-		'image/webp',
-		'video/mp4',
-		'video/webm',
-		'audio/mpeg',
-		'audio/wav',
-		'audio/ogg',
-		'application/json'
+	const maxSize = 50 * 1024 * 1024; // 50MB for audio files
+	const allowedAudioTypes = [
+		'audio/mpeg',     // .mp3
+		'audio/mp3',      // .mp3 (alternative MIME type)
+		'audio/wav',      // .wav
+		'audio/wave',     // .wav (alternative MIME type)
+		'audio/x-wav',    // .wav (alternative MIME type)
+		'audio/flac',     // .flac
+		'audio/x-flac',   // .flac (alternative MIME type)
+		'audio/aac',      // .aac
+		'audio/mp4',      // .m4a, .aac
+		'audio/ogg',      // .ogg
+		'audio/webm',     // .webm
+		'audio/x-m4a',    // .m4a
+		'application/json' // For metadata files
 	];
 
 	if (file.size > maxSize) {
-		return { valid: false, error: 'File size must be less than 10MB' };
+		return { valid: false, error: 'Audio file size must be less than 50MB' };
 	}
 
-	if (!allowedTypes.includes(file.type)) {
-		return { valid: false, error: 'File type not supported' };
+	if (!allowedAudioTypes.includes(file.type)) {
+		return { valid: false, error: 'Only audio files are supported (MP3, WAV, FLAC, AAC, OGG, M4A)' };
 	}
 
 	return { valid: true };
@@ -252,11 +270,35 @@ export function createNFTMetadataTemplate(
 	name: string,
 	description: string,
 	attributes: Array<{ trait_type: string; value: string | number }> = []
-): Omit<NFTMetadata, 'image'> {
+): Omit<NFTMetadata, 'audio' | 'image'> {
 	return {
 		name: name.trim(),
 		description: description.trim(),
 		attributes,
 		external_url: `${process.env.NEXT_PUBLIC_APP_URL || 'https://doba.app'}/nft/${encodeURIComponent(name)}`,
 	};
+}
+
+/**
+ * Validate cover art image file
+ */
+export function validateCoverArt(file: File): { valid: boolean; error?: string } {
+	const maxSize = 10 * 1024 * 1024; // 10MB for images
+	const allowedImageTypes = [
+		'image/jpeg',
+		'image/jpg',
+		'image/png',
+		'image/gif',
+		'image/webp'
+	];
+
+	if (file.size > maxSize) {
+		return { valid: false, error: 'Cover art must be less than 10MB' };
+	}
+
+	if (!allowedImageTypes.includes(file.type)) {
+		return { valid: false, error: 'Cover art must be JPEG, PNG, GIF, or WebP' };
+	}
+
+	return { valid: true };
 }
