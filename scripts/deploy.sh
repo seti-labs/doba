@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Deployment script for DOBA NFT Marketplace
+# Deployment script for DOBA Music NFT Marketplace
 # Supports local, testnet, and mainnet environments
 
 set -e
@@ -275,7 +275,7 @@ case $ENVIRONMENT in
         print_status "Next steps:"
         print_status "1. Open http://localhost:3000 in your browser"
         print_status "2. Connect your Polkadot wallet"
-        print_status "3. Start creating and trading NFTs!"
+        print_status "3. Start creating and trading music NFTs!"
         ;;
     testnet|mainnet)
         print_status "Next steps:"

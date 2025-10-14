@@ -1,26 +1,26 @@
-# NFT Marketplace - Polkadot Frontend
+# Music NFT Marketplace - Polkadot Frontend
 
-A comprehensive NFT marketplace frontend built with Next.js 13+ and polkadot-ui components, supporting multi-network operations across Polkadot ecosystem chains.
+A comprehensive music NFT marketplace frontend built with Next.js 13+ and polkadot-ui components, supporting multi-network operations across Polkadot ecosystem chains.
 
 ## 🚀 Features
 
-### Core NFT Functionality
-- **NFT Minting**: Create single NFTs and editions with metadata stored on IPFS
-- **Marketplace Operations**: List, buy, and transfer NFTs with fixed-price and auction support
-- **Royalty System**: Automated royalty payments on secondary sales
-- **Collection Management**: Create and manage NFT collections
+### Core Music NFT Functionality
+- **Music NFT Minting**: Create audio NFTs with optional cover art and metadata stored on IPFS
+- **Marketplace Operations**: List, buy, stream, and transfer music NFTs with fixed-price and auction support
+- **Royalty System**: Automated royalty payments on secondary sales for artists
+- **Collection Management**: Create and manage music NFT collections
 
 ### Web3 Integration
 - **Multi-Network Support**: Local development, Paseo testnet, Rococo testnet, and Astar mainnet
 - **Wallet Integration**: Seamless connection via polkadot-ui components
 - **IPFS Storage**: Metadata and asset storage with Pinata and Web3.Storage support
-- **Smart Contract Integration**: Ready for PSP34/PSP1155 NFT contracts
+- **Smart Contract Integration**: Ready for PSP34/PSP1155 music NFT contracts
 
 ### User Experience
 - **Modern UI**: Built with shadcn/ui components and Tailwind CSS
 - **Responsive Design**: Mobile-first approach with optimized layouts
 - **Real-time Updates**: TanStack React Query for efficient data fetching
-- **Profile Management**: User profiles with NFT collections and activity
+- **Profile Management**: User profiles with music NFT collections and activity
 
 ## 🛠 Tech Stack
 
@@ -78,7 +78,7 @@ NEXT_PUBLIC_NFT_CONTRACT_ADDRESS=
 NEXT_PUBLIC_MARKETPLACE_CONTRACT_ADDRESS=
 
 # Application Configuration
-NEXT_PUBLIC_APP_NAME="NFT Marketplace"
+NEXT_PUBLIC_APP_NAME="Music NFT Marketplace"
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
@@ -115,8 +115,8 @@ The application automatically connects to the network specified in `NEXT_PUBLIC_
 ├── app/                    # Next.js 13+ App Router
 │   ├── layout.tsx         # Root layout with providers
 │   ├── page.tsx           # Home page
-│   ├── explore/           # NFT browsing and search
-│   ├── create/            # NFT minting interface
+│   ├── explore/           # Music NFT browsing and search
+│   ├── create/            # Music NFT minting interface
 │   ├── profile/           # User profile and collections
 │   └── globals.css        # Global styles and CSS variables
 ├── components/            # Reusable React components
@@ -154,7 +154,7 @@ import { AddressInput } from '@polkadot-ui/react-address-input'
 
 1. **Layout Components**: Navigation, headers, footers
 2. **Page Components**: Full-page implementations
-3. **Feature Components**: NFT cards, marketplace listings
+3. **Feature Components**: Music NFT cards, marketplace listings with audio players
 4. **UI Components**: Buttons, forms, modals (shadcn/ui)
 5. **Web3 Components**: Wallet connection, account management
 
@@ -188,9 +188,9 @@ import { IPFSService } from '@/lib/ipfs'
 
 const ipfs = new IPFSService()
 
-// Upload NFT metadata
-const metadata = await ipfs.createNFTWithMetadata({
-  name: "My NFT",
+// Upload Music NFT metadata
+const metadata = await ipfs.createAudioNFTWithMetadata({
+  name: "My Music Track",
   description: "A unique digital asset",
   image: fileObject,
   attributes: [
@@ -217,7 +217,7 @@ await marketplaceService.listNFT(tokenId, price, auction)
 
 ### Supported Standards
 
-- **PSP34**: Polkadot Standard Proposal for NFTs
+- **PSP34**: Polkadot Standard Proposal for Music NFTs
 - **PSP1155**: Multi-token standard for fungible and non-fungible tokens
 - **Custom Marketplace**: Fixed-price and auction mechanisms
 
@@ -342,7 +342,7 @@ npm run format
 
 ### Contract Methods
 
-#### NFT Contract (PSP34)
+#### Music NFT Contract (PSP34)
 
 ```typescript
 interface INFTContract {

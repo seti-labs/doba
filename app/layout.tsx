@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DOBA - NFT Marketplace on Polkadot",
-  description: "A modern NFT marketplace built with polkadot-ui components, featuring minting, trading, and auctions on Substrate chains.",
-  keywords: ["NFT", "Marketplace", "Polkadot", "Substrate", "Web3", "Blockchain"],
+  title: "DOBA - Music NFT Marketplace on Polkadot",
+  description: "A modern music NFT marketplace built with polkadot-ui components, featuring minting, streaming, and trading of music on Substrate chains.",
+  keywords: ["Music NFT", "Marketplace", "Audio", "Polkadot", "Substrate", "Web3", "Blockchain", "Music"],
 };
 
 export default function RootLayout({
