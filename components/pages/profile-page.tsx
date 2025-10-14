@@ -12,48 +12,68 @@ const AccountInfo = dynamic(() => import("@/components/account-info.dedot").then
 	loading: () => <div className="w-32 h-8 bg-gray-200 rounded animate-pulse"></div>
 });
 
-interface UserNFT {
+interface UserMusicNFT {
 	id: string;
 	name: string;
+	artist: string;
 	collection: string;
-	image: string;
+	coverArt: string;
+	audioUrl: string;
+	duration: string;
+	genre: string;
 	price?: string;
 	currency?: string;
 	status: "owned" | "listed" | "sold";
 	lastSale?: string;
 }
 
-// Mock user NFTs
-const mockUserNFTs: UserNFT[] = [
+// Mock user music NFTs
+const mockUserNFTs: UserMusicNFT[] = [
 	{
 		id: "1",
-		name: "My First Creation",
+		name: "My First Beat",
+		artist: "Digital Artist",
 		collection: "Personal Collection",
-		image: "gradient-1",
+		coverArt: "gradient-1",
+		audioUrl: "/samples/track1.mp3",
+		duration: "3:42",
+		genre: "Electronic",
 		status: "owned"
 	},
 	{
 		id: "2",
-		name: "Digital Sunrise",
-		collection: "Nature Series",
-		image: "gradient-2",
+		name: "Morning Melodies",
+		artist: "Digital Artist",
+		collection: "Nature Sounds",
+		coverArt: "gradient-2",
+		audioUrl: "/samples/track2.mp3",
+		duration: "4:15",
+		genre: "Ambient",
 		price: "2.5",
 		currency: "DOT",
 		status: "listed"
 	},
 	{
 		id: "3",
-		name: "Abstract Mind #1",
-		collection: "Mind Series",
-		image: "gradient-3",
+		name: "Midnight Vibes",
+		artist: "Digital Artist",
+		collection: "Electronic Series",
+		coverArt: "gradient-3",
+		audioUrl: "/samples/track3.mp3",
+		duration: "2:58",
+		genre: "House",
 		lastSale: "1.8 DOT",
 		status: "sold"
 	},
 	{
 		id: "4",
-		name: "Cosmic Dance",
-		collection: "Space Collection",
-		image: "gradient-4",
+		name: "Cosmic Journey",
+		artist: "Digital Artist",
+		collection: "Space Sounds",
+		coverArt: "gradient-4",
+		audioUrl: "/samples/track4.mp3",
+		duration: "5:21",
+		genre: "Ambient",
 		status: "owned"
 	}
 ];
@@ -72,17 +92,17 @@ export function ProfilePage() {
 	// Mock user address - in real app this would come from wallet connection
 	const userAddress = "5F3sa2TJAWMqDhXG6jhV4N8ko9xE2Z4sQYDPoV8eP2eK7x7Y";
 
-	const getGradientClass = (image: string) => {
+	const getGradientClass = (coverArt: string) => {
 		const gradients: Record<string, string> = {
 			"gradient-1": "bg-gradient-to-br from-purple-400 to-pink-600",
 			"gradient-2": "bg-gradient-to-br from-blue-400 to-cyan-600",
 			"gradient-3": "bg-gradient-to-br from-pink-400 to-red-600",
 			"gradient-4": "bg-gradient-to-br from-green-400 to-blue-600"
 		};
-		return gradients[image] || "bg-gray-300";
+		return gradients[coverArt] || "bg-gray-300";
 	};
 
-	const getStatusBadge = (nft: UserNFT) => {
+	const getStatusBadge = (nft: UserMusicNFT) => {
 		switch (nft.status) {
 			case "listed":
 				return <Badge className="bg-green-100 text-green-800">Listed for {nft.price} {nft.currency}</Badge>;
@@ -122,7 +142,7 @@ export function ProfilePage() {
 
 					{/* Profile Info */}
 					<div className="flex-1 space-y-2">
-						<h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Digital Artist</h1>
+						<h1 className="text-2xl sm:text-3xl font-bold text-gray-900">🎵 Music Producer</h1>
 						<div className="flex items-center space-x-2 text-gray-600">
 							<AccountInfo address={userAddress} />
 							<Button variant="ghost" size="sm">
@@ -133,8 +153,8 @@ export function ProfilePage() {
 							</Button>
 						</div>
 						<p className="text-gray-600 max-w-2xl">
-							Digital artist exploring the intersection of technology and creativity.
-							Creating unique NFTs that capture the beauty of the digital realm.
+							Electronic music producer exploring the intersection of sound and blockchain technology.
+							Creating unique music NFTs that capture the essence of the digital audio realm.
 						</p>
 					</div>
 
@@ -152,11 +172,11 @@ export function ProfilePage() {
 			<div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
 				<div className="bg-white rounded-lg border p-4 text-center">
 					<div className="text-2xl font-bold text-gray-900">24</div>
-					<div className="text-sm text-gray-600">Items</div>
+					<div className="text-sm text-gray-600">Tracks</div>
 				</div>
 				<div className="bg-white rounded-lg border p-4 text-center">
 					<div className="text-2xl font-bold text-gray-900">5.2k</div>
-					<div className="text-sm text-gray-600">Followers</div>
+					<div className="text-sm text-gray-600">Listeners</div>
 				</div>
 				<div className="bg-white rounded-lg border p-4 text-center">
 					<div className="text-2xl font-bold text-gray-900">1.8k</div>
@@ -219,7 +239,7 @@ export function ProfilePage() {
 									<div className="w-3 h-3 bg-green-500 rounded-full"></div>
 								</div>
 								<div>
-									<p className="font-medium">Listed "Digital Sunrise" for 2.5 DOT</p>
+									<p className="font-medium">Listed "Morning Melodies" for 2.5 DOT</p>
 									<p className="text-sm text-gray-600">2 hours ago</p>
 								</div>
 							</div>
@@ -233,7 +253,7 @@ export function ProfilePage() {
 									<div className="w-3 h-3 bg-blue-500 rounded-full"></div>
 								</div>
 								<div>
-									<p className="font-medium">Sold "Abstract Mind #1" for 1.8 DOT</p>
+									<p className="font-medium">Sold "Midnight Vibes" for 1.8 DOT</p>
 									<p className="text-sm text-gray-600">1 day ago</p>
 								</div>
 							</div>
@@ -247,7 +267,7 @@ export function ProfilePage() {
 									<div className="w-3 h-3 bg-purple-500 rounded-full"></div>
 								</div>
 								<div>
-									<p className="font-medium">Minted "Cosmic Dance"</p>
+									<p className="font-medium">Minted "Cosmic Journey"</p>
 									<p className="text-sm text-gray-600">3 days ago</p>
 								</div>
 							</div>
@@ -255,7 +275,7 @@ export function ProfilePage() {
 					</div>
 				</div>
 			) : (
-				/* NFT Grid/List */
+				/* Music NFT Grid/List */
 				<div className={`grid gap-6 ${viewMode === "grid"
 					? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
 					: "grid-cols-1"
@@ -266,19 +286,53 @@ export function ProfilePage() {
 							className={`bg-white rounded-xl shadow-sm border overflow-hidden hover:shadow-md transition-all duration-200 cursor-pointer ${viewMode === "list" ? "flex" : ""
 								}`}
 						>
-							<div className={`${getGradientClass(nft.image)} ${viewMode === "list" ? "w-48 h-32" : "aspect-square"
-								}`}></div>
+							{/* Cover Art */}
+							<div className={`${getGradientClass(nft.coverArt)} ${viewMode === "list" ? "w-48 h-32" : "aspect-square"
+								} relative flex items-center justify-center`}>
+								<div className="absolute inset-0 bg-black bg-opacity-20 flex items-center justify-center">
+									<div className="text-white text-4xl">🎵</div>
+								</div>
+								{viewMode === "grid" && (
+									<div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
+										{nft.duration}
+									</div>
+								)}
+							</div>
 
-							<div className="p-6 flex-1">
-								<h3 className="font-semibold text-gray-900 mb-1">{nft.name}</h3>
-								<p className="text-gray-600 text-sm mb-3">{nft.collection}</p>
+							<div className="p-4 flex-1">
+								{/* Genre Badge */}
+								<div className="mb-2">
+									<Badge variant="default" className="text-xs bg-purple-100 text-purple-800">
+										{nft.genre}
+									</Badge>
+								</div>
 
+								{/* Track Info */}
+								<h3 className="font-semibold text-gray-900 mb-1 truncate">{nft.name}</h3>
+								<p className="text-gray-600 text-sm mb-2">by {nft.artist}</p>
+								<p className="text-gray-500 text-xs mb-3">{nft.collection}</p>
+
+								{/* Audio Player */}
+								<div className="mb-3">
+									<audio
+										controls
+										className="w-full h-8"
+										style={{ height: '32px' }}
+										preload="none"
+									>
+										<source src={nft.audioUrl} type="audio/mpeg" />
+										Your browser does not support the audio element.
+									</audio>
+								</div>
+
+								{/* Status Badge */}
 								{getStatusBadge(nft) && (
 									<div className="mb-3">
 										{getStatusBadge(nft)}
 									</div>
 								)}
 
+								{/* Actions */}
 								<div className="flex justify-between items-center">
 									<div className="flex space-x-2">
 										{nft.status === "owned" && (
@@ -306,16 +360,16 @@ export function ProfilePage() {
 			{filteredNFTs.length === 0 && activeTab !== "activity" && (
 				<div className="text-center py-12">
 					<div className="w-24 h-24 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center">
-						<Grid className="h-8 w-8 text-gray-400" />
+						<div className="text-2xl">🎵</div>
 					</div>
-					<h3 className="text-lg font-medium text-gray-900 mb-2">No items found</h3>
+					<h3 className="text-lg font-medium text-gray-900 mb-2">No music found</h3>
 					<p className="text-gray-600 mb-4">
-						{activeTab === "owned" && "You don't own any NFTs yet."}
-						{activeTab === "created" && "You haven't created any NFTs yet."}
-						{activeTab === "listed" && "You don't have any NFTs listed for sale."}
+						{activeTab === "owned" && "You don't own any music NFTs yet."}
+						{activeTab === "created" && "You haven't created any music NFTs yet."}
+						{activeTab === "listed" && "You don't have any music NFTs listed for sale."}
 					</p>
 					<Button asChild>
-						<a href="/create">Create Your First NFT</a>
+						<a href="/create">Create Your First Track</a>
 					</Button>
 				</div>
 			)}
