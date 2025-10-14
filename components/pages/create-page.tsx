@@ -23,25 +23,41 @@ interface NFTAttribute {
 interface NFTFormData {
 	name: string;
 	description: string;
-	image: File | null;
-	imagePreview: string;
+	audioFile: File | null;
+	audioPreview: string;
+	coverArt: File | null;
+	coverArtPreview: string;
 	attributes: NFTAttribute[];
 	royalty: string;
 	royaltyRecipient: string;
 	collection: string;
 	supply: string;
+	// Audio-specific metadata
+	genre: string;
+	artist: string;
+	album: string;
+	year: string;
+	duration: number;
 }
 
 const initialFormData: NFTFormData = {
 	name: "",
 	description: "",
-	image: null,
-	imagePreview: "",
+	audioFile: null,
+	audioPreview: "",
+	coverArt: null,
+	coverArtPreview: "",
 	attributes: [],
-	royalty: "5",
+	royalty: "2.5",
 	royaltyRecipient: "",
 	collection: "",
-	supply: "1"
+	supply: "1",
+	// Audio metadata defaults
+	genre: "",
+	artist: "",
+	album: "",
+	year: "",
+	duration: 0,
 };
 
 export function CreatePage() {
@@ -49,19 +65,54 @@ export function CreatePage() {
 	const [isUploading, setIsUploading] = useState(false);
 	const [currentAttribute, setCurrentAttribute] = useState({ trait_type: "", value: "" });
 
-	// Handle file upload
-	const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+	// Handle audio file upload
+	const handleAudioUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
 		const file = event.target.files?.[0];
 		if (file) {
-			// Validate file type
+			// Validate audio file type
+			if (!file.type.startsWith("audio/")) {
+				alert("Please upload a valid audio file (MP3, WAV, FLAC, AAC, OGG, M4A)");
+				return;
+			}
+
+			// Validate file size (max 50MB)
+			if (file.size > 50 * 1024 * 1024) {
+				alert("Audio file size must be less than 50MB");
+				return;
+			}
+
+			const reader = new FileReader();
+			reader.onload = (e) => {
+				const audioUrl = e.target?.result as string;
+
+				// Create audio element to get duration
+				const audio = new Audio(audioUrl);
+				audio.onloadedmetadata = () => {
+					setFormData(prev => ({
+						...prev,
+						audioFile: file,
+						audioPreview: audioUrl,
+						duration: Math.round(audio.duration)
+					}));
+				};
+			};
+			reader.readAsDataURL(file);
+		}
+	}, []);
+
+	// Handle cover art upload
+	const handleCoverArtUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+		const file = event.target.files?.[0];
+		if (file) {
+			// Validate image file type
 			if (!file.type.startsWith("image/")) {
-				alert("Please upload a valid image file");
+				alert("Please upload a valid image file for cover art");
 				return;
 			}
 
 			// Validate file size (max 10MB)
 			if (file.size > 10 * 1024 * 1024) {
-				alert("File size must be less than 10MB");
+				alert("Cover art file size must be less than 10MB");
 				return;
 			}
 
@@ -69,22 +120,35 @@ export function CreatePage() {
 			reader.onload = (e) => {
 				setFormData(prev => ({
 					...prev,
-					image: file,
-					imagePreview: e.target?.result as string
+					coverArt: file,
+					coverArtPreview: e.target?.result as string
 				}));
 			};
 			reader.readAsDataURL(file);
 		}
 	}, []);
 
-	// Handle drag and drop
-	const handleDrop = useCallback((event: React.DragEvent) => {
+	// Handle drag and drop for audio
+	const handleAudioDrop = useCallback((event: React.DragEvent) => {
 		event.preventDefault();
 		const file = event.dataTransfer.files[0];
-		if (file) {
-			handleFileUpload({ target: { files: [file] } } as any);
+		if (file && file.type.startsWith("audio/")) {
+			handleAudioUpload({ target: { files: [file] } } as any);
+		} else {
+			alert("Please drop an audio file");
 		}
-	}, [handleFileUpload]);
+	}, [handleAudioUpload]);
+
+	// Handle drag and drop for cover art
+	const handleCoverArtDrop = useCallback((event: React.DragEvent) => {
+		event.preventDefault();
+		const file = event.dataTransfer.files[0];
+		if (file && file.type.startsWith("image/")) {
+			handleCoverArtUpload({ target: { files: [file] } } as any);
+		} else {
+			alert("Please drop an image file for cover art");
+		}
+	}, [handleCoverArtUpload]);
 
 	const handleDragOver = useCallback((event: React.DragEvent) => {
 		event.preventDefault();
@@ -117,13 +181,18 @@ export function CreatePage() {
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 
-		if (!formData.image) {
-			alert("Please upload an image");
+		if (!formData.audioFile) {
+			alert("Please upload an audio file");
 			return;
 		}
 
 		if (!formData.name.trim()) {
-			alert("Please provide a name for your NFT");
+			alert("Please provide a name for your music NFT");
+			return;
+		}
+
+		if (!formData.artist.trim()) {
+			alert("Please provide the artist name");
 			return;
 		}
 
@@ -155,62 +224,134 @@ export function CreatePage() {
 	return (
 		<div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 			<div className="mb-8">
-				<h1 className="text-3xl font-bold text-gray-900 mb-4">Create NFT</h1>
+				<h1 className="text-3xl font-bold text-gray-900 mb-4">🎵 Create Music NFT</h1>
 				<p className="text-lg text-gray-600">
-					Upload your digital artwork and create a unique NFT on the blockchain
+					Upload your music track and mint it as a unique NFT on the blockchain
 				</p>
 			</div>
 
 			<form onSubmit={handleSubmit} className="space-y-8">
 				<div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-					{/* Left Column - Image Upload */}
+					{/* Left Column - Audio Upload */}
 					<div className="space-y-6">
+						{/* Audio File Upload */}
 						<div>
-							<Label htmlFor="image" className="text-base font-medium">
-								Image, Video, Audio, or 3D Model *
+							<Label htmlFor="audio" className="text-base font-medium">
+								Audio File *
 							</Label>
 							<p className="text-sm text-gray-600 mb-4">
-								File types supported: JPG, PNG, GIF, SVG, MP4, WEBM, MP3, WAV, OGG, GLB, GLTF. Max size: 10MB.
+								Supported formats: MP3, WAV, FLAC, AAC, OGG, M4A. Max size: 50MB.
 							</p>
 
 							<div
-								className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${formData.imagePreview ? "border-gray-300" : "border-gray-300 hover:border-gray-400"
+								className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${formData.audioPreview ? "border-green-300 bg-green-50" : "border-gray-300 hover:border-gray-400"
 									}`}
-								onDrop={handleDrop}
+								onDrop={handleAudioDrop}
 								onDragOver={handleDragOver}
 							>
-								{formData.imagePreview ? (
+								{formData.audioPreview ? (
 									<div className="relative">
-										<img
-											src={formData.imagePreview}
-											alt="Preview"
-											className="max-w-full h-64 mx-auto object-contain rounded-lg"
-										/>
+										<div className="mb-4">
+											<div className="text-lg font-medium mb-2">🎵 Audio Ready</div>
+											<audio
+												controls
+												src={formData.audioPreview}
+												className="w-full max-w-md mx-auto"
+											>
+												Your browser does not support the audio element.
+											</audio>
+											<p className="text-sm text-gray-600 mt-2">
+												{formData.audioFile?.name} ({Math.round((formData.audioFile?.size || 0) / 1024 / 1024 * 100) / 100} MB)
+												{formData.duration > 0 && ` • ${Math.floor(formData.duration / 60)}:${(formData.duration % 60).toString().padStart(2, '0')}`}
+											</p>
+										</div>
 										<Button
 											type="button"
 											variant="secondary"
 											size="sm"
-											className="mt-4"
-											onClick={() => setFormData(prev => ({ ...prev, image: null, imagePreview: "" }))}
+											onClick={() => setFormData(prev => ({ ...prev, audioFile: null, audioPreview: "", duration: 0 }))}
 										>
 											<X className="w-4 h-4 mr-2" />
-											Remove
+											Remove Audio
 										</Button>
 									</div>
 								) : (
 									<div>
 										<Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
 										<p className="text-gray-600 mb-4">
-											Drag and drop your file here, or click to browse
+											Drag and drop your audio file here, or click to browse
 										</p>
-										<Button type="button" variant="outline">
-											Choose File
+										<Button
+											type="button"
+											variant="outline"
+											onClick={() => document.getElementById('audio')?.click()}
+										>
+											Choose Audio File
 										</Button>
 										<input
 											type="file"
-											id="image"
-											accept="image/*,video/*,audio/*"
-											onChange={handleFileUpload}
+											id="audio"
+											accept="audio/*"
+											onChange={handleAudioUpload}
+											className="hidden"
+										/>
+									</div>
+								)}
+							</div>
+						</div>
+
+						{/* Cover Art Upload (Optional) */}
+						<div>
+							<Label htmlFor="coverart" className="text-base font-medium">
+								Cover Art (Optional)
+							</Label>
+							<p className="text-sm text-gray-600 mb-4">
+								JPG, PNG, GIF, WebP. Recommended: 1000x1000px. Max size: 10MB.
+							</p>
+
+							<div
+								className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${formData.coverArtPreview ? "border-blue-300 bg-blue-50" : "border-gray-300 hover:border-gray-400"
+									}`}
+								onDrop={handleCoverArtDrop}
+								onDragOver={handleDragOver}
+							>
+								{formData.coverArtPreview ? (
+									<div className="relative">
+										<img
+											src={formData.coverArtPreview}
+											alt="Cover Art Preview"
+											className="max-w-full h-48 mx-auto object-contain rounded-lg"
+										/>
+										<Button
+											type="button"
+											variant="secondary"
+											size="sm"
+											className="mt-4"
+											onClick={() => setFormData(prev => ({ ...prev, coverArt: null, coverArtPreview: "" }))}
+										>
+											<X className="w-4 h-4 mr-2" />
+											Remove Cover Art
+										</Button>
+									</div>
+								) : (
+									<div>
+										<Upload className="mx-auto h-8 w-8 text-gray-400 mb-3" />
+										<p className="text-gray-600 mb-3 text-sm">
+											Add cover art for your music NFT
+										</p>
+										<Button
+											type="button"
+											variant="outline"
+											size="sm"
+											onClick={() => document.getElementById('coverart')?.click()}
+										>
+											Choose Image
+										</Button>
+										<input
+											type="file"
+											id="coverart"
+											accept="image/*"
+											onChange={handleCoverArtUpload}
 											className="hidden"
 										/>
 									</div>
@@ -244,12 +385,12 @@ export function CreatePage() {
 						{/* Basic Info */}
 						<div className="space-y-4">
 							<div>
-								<Label htmlFor="name">Name *</Label>
+								<Label htmlFor="name">Track Name *</Label>
 								<Input
 									id="name"
 									value={formData.name}
 									onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-									placeholder="e.g. 'Redeemable Bitcoin Card with Logomark'"
+									placeholder="e.g. 'Midnight Dreamscape'"
 									required
 								/>
 							</div>
@@ -260,21 +401,81 @@ export function CreatePage() {
 									id="description"
 									value={formData.description}
 									onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-									placeholder="Provide a detailed description of your item"
+									placeholder="Describe your music, inspiration, or story behind this track"
 									rows={4}
 									className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
 								/>
 							</div>
+						</div>
 
-							<div>
-								<Label htmlFor="collection">Collection</Label>
-								<Input
-									id="collection"
-									value={formData.collection}
-									onChange={(e) => setFormData(prev => ({ ...prev, collection: e.target.value }))}
-									placeholder="Add to existing collection or leave blank"
-								/>
+						{/* Audio Metadata */}
+						<div className="space-y-4 p-4 bg-purple-50 rounded-lg">
+							<Label className="text-base font-medium text-purple-900">🎵 Audio Details</Label>
+
+							<div className="grid grid-cols-2 gap-4">
+								<div>
+									<Label htmlFor="artist">Artist Name *</Label>
+									<Input
+										id="artist"
+										value={formData.artist}
+										onChange={(e) => setFormData(prev => ({ ...prev, artist: e.target.value }))}
+										placeholder="Artist or band name"
+										required
+									/>
+								</div>
+
+								<div>
+									<Label htmlFor="genre">Genre</Label>
+									<Input
+										id="genre"
+										value={formData.genre}
+										onChange={(e) => setFormData(prev => ({ ...prev, genre: e.target.value }))}
+										placeholder="e.g. Electronic, Jazz, Rock"
+									/>
+								</div>
 							</div>
+
+							<div className="grid grid-cols-2 gap-4">
+								<div>
+									<Label htmlFor="album">Album</Label>
+									<Input
+										id="album"
+										value={formData.album}
+										onChange={(e) => setFormData(prev => ({ ...prev, album: e.target.value }))}
+										placeholder="Album or EP name"
+									/>
+								</div>
+
+								<div>
+									<Label htmlFor="year">Release Year</Label>
+									<Input
+										id="year"
+										type="number"
+										min="1900"
+										max={new Date().getFullYear()}
+										value={formData.year}
+										onChange={(e) => setFormData(prev => ({ ...prev, year: e.target.value }))}
+										placeholder="2024"
+									/>
+								</div>
+							</div>
+
+							{formData.duration > 0 && (
+								<div className="text-sm text-purple-700">
+									⏱️ Duration: {Math.floor(formData.duration / 60)}:{(formData.duration % 60).toString().padStart(2, '0')}
+								</div>
+							)}
+						</div>
+
+						{/* Collection */}
+						<div>
+							<Label htmlFor="collection">Collection</Label>
+							<Input
+								id="collection"
+								value={formData.collection}
+								onChange={(e) => setFormData(prev => ({ ...prev, collection: e.target.value }))}
+								placeholder="Add to existing music collection or leave blank"
+							/>
 						</div>
 
 						{/* Attributes */}
@@ -388,7 +589,7 @@ export function CreatePage() {
 					<Button
 						type="submit"
 						size="lg"
-						disabled={isUploading || !formData.image || !formData.name}
+						disabled={isUploading || !formData.audioFile || !formData.name}
 						className="px-8"
 					>
 						{isUploading ? "Creating NFT..." : "Create NFT"}
