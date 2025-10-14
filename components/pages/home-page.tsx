@@ -67,10 +67,10 @@ export const HomePage = memo(function HomePage() {
 						</div>
 
 						<div className="text-center">
-							<div className="inline-flex items-center justify-center w-16 h-16 bg-purple-100 rounded-full mb-4">
-								<Zap className="h-8 w-8 text-purple-600" />
+							<div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
+								<Zap className="h-8 w-8 text-black" />
 							</div>
-							<h3 className="text-xl font-semibold text-gray-900 mb-2">Fast Transactions</h3>
+							<h4 className="text-lg font-semibold text-gray-900 mb-2">Lightning Fast</h4>
 							<p className="text-gray-600">
 								Lightning-fast transactions with low fees powered by Substrate technology.
 							</p>
@@ -109,7 +109,7 @@ export const HomePage = memo(function HomePage() {
 							{ id: 3, name: "Neon Nights", artist: "CyberBeats", genre: "Synthwave", duration: "2:58" }
 						].map((track) => (
 							<div key={track.id} className="bg-white rounded-xl shadow-sm border overflow-hidden hover:shadow-md transition-shadow">
-								<div className={`aspect-square relative flex items-center justify-center ${track.id === 1 ? "bg-gradient-to-br from-purple-400 to-pink-600" :
+								<div className={`aspect-square relative flex items-center justify-center ${track.id === 1 ? "bg-gradient-to-br from-gray-800 to-black" :
 										track.id === 2 ? "bg-gradient-to-br from-blue-400 to-cyan-600" :
 											"bg-gradient-to-br from-pink-400 to-red-600"
 									}`}>
@@ -122,7 +122,7 @@ export const HomePage = memo(function HomePage() {
 								</div>
 								<div className="p-6">
 									<div className="mb-2">
-										<span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">
+										<span className="bg-gray-100 text-black text-xs px-2 py-1 rounded">
 											{track.genre}
 										</span>
 									</div>

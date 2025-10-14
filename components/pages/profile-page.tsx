@@ -94,7 +94,7 @@ export function ProfilePage() {
 
 	const getGradientClass = (coverArt: string) => {
 		const gradients: Record<string, string> = {
-			"gradient-1": "bg-gradient-to-br from-purple-400 to-pink-600",
+			"gradient-1": "bg-gradient-to-br from-gray-800 to-black",
 			"gradient-2": "bg-gradient-to-br from-blue-400 to-cyan-600",
 			"gradient-3": "bg-gradient-to-br from-pink-400 to-red-600",
 			"gradient-4": "bg-gradient-to-br from-green-400 to-blue-600"
@@ -130,12 +130,12 @@ export function ProfilePage() {
 		<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 			{/* Profile Header */}
 			<div className="mb-8">
-				<div className="bg-gradient-to-r from-blue-500 to-purple-600 h-32 sm:h-48 rounded-xl mb-6"></div>
+				<div className="bg-gradient-to-r from-blue-500 to-black h-32 sm:h-48 rounded-xl mb-6"></div>
 
 				<div className="flex flex-col sm:flex-row items-start sm:items-end space-y-4 sm:space-y-0 sm:space-x-6 -mt-16 sm:-mt-20">
 					{/* Avatar */}
 					<div className="w-24 h-24 sm:w-32 sm:h-32 bg-white rounded-full border-4 border-white shadow-lg flex items-center justify-center">
-						<div className="w-20 h-20 sm:w-28 sm:h-28 bg-gradient-to-br from-indigo-400 to-purple-600 rounded-full flex items-center justify-center text-white text-xl sm:text-2xl font-bold">
+						<div className="w-20 h-20 sm:w-28 sm:h-28 bg-gradient-to-br from-gray-700 to-black rounded-full flex items-center justify-center text-white text-xl sm:text-2xl font-bold">
 							DA
 						</div>
 					</div>
@@ -263,8 +263,8 @@ export function ProfilePage() {
 					<div className="bg-white rounded-lg border p-4">
 						<div className="flex items-center justify-between">
 							<div className="flex items-center space-x-3">
-								<div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-									<div className="w-3 h-3 bg-purple-500 rounded-full"></div>
+								<div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+									<div className="w-3 h-3 bg-black rounded-full"></div>
 								</div>
 								<div>
 									<p className="font-medium">Minted "Cosmic Journey"</p>
@@ -302,7 +302,7 @@ export function ProfilePage() {
 							<div className="p-4 flex-1">
 								{/* Genre Badge */}
 								<div className="mb-2">
-									<Badge variant="default" className="text-xs bg-purple-100 text-purple-800">
+									<Badge variant="default" className="text-xs bg-gray-100 text-black">
 										{nft.genre}
 									</Badge>
 								</div>

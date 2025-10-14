@@ -409,8 +409,8 @@ export function CreatePage() {
 						</div>
 
 						{/* Audio Metadata */}
-						<div className="space-y-4 p-4 bg-purple-50 rounded-lg">
-							<Label className="text-base font-medium text-purple-900">🎵 Audio Details</Label>
+						<div className="space-y-4 p-4 bg-gray-50 rounded-lg">
+							<Label className="text-base font-medium text-black">🎵 Audio Details</Label>
 
 							<div className="grid grid-cols-2 gap-4">
 								<div>
@@ -461,7 +461,7 @@ export function CreatePage() {
 							</div>
 
 							{formData.duration > 0 && (
-								<div className="text-sm text-purple-700">
+								<div className="text-sm text-black">
 									⏱️ Duration: {Math.floor(formData.duration / 60)}:{(formData.duration % 60).toString().padStart(2, '0')}
 								</div>
 							)}

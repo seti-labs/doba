@@ -130,12 +130,12 @@ export function ExplorePage() {
 
 	const getGradientClass = (coverArt: string) => {
 		const gradients: Record<string, string> = {
-			"gradient-1": "bg-gradient-to-br from-purple-400 to-pink-600",
+			"gradient-1": "bg-gradient-to-br from-gray-800 to-black",
 			"gradient-2": "bg-gradient-to-br from-blue-400 to-cyan-600",
 			"gradient-3": "bg-gradient-to-br from-pink-400 to-red-600",
 			"gradient-4": "bg-gradient-to-br from-green-400 to-blue-600",
 			"gradient-5": "bg-gradient-to-br from-yellow-400 to-orange-600",
-			"gradient-6": "bg-gradient-to-br from-indigo-400 to-purple-600"
+			"gradient-6": "bg-gradient-to-br from-gray-700 to-black"
 		};
 		return gradients[coverArt] || "bg-gray-300";
 	};
@@ -238,7 +238,7 @@ export function ExplorePage() {
 						<div className="p-4 flex-1">
 							{/* Genre and Tags */}
 							<div className="flex flex-wrap gap-1 mb-2">
-								<Badge variant="default" className="text-xs bg-purple-100 text-purple-800">
+								<Badge variant="default" className="text-xs bg-gray-100 text-black">
 									{nft.genre}
 								</Badge>
 								{nft.tags.slice(0, 2).map((tag) => (
