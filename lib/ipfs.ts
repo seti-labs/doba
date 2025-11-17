@@ -73,13 +73,14 @@ export class IPFSService {
 	}
 
 	/**
-	 * Upload to Pinata
+	 * Upload to Pinata using modern SDK
 	 */
 	private async uploadToPinata(file: File, name?: string): Promise<IPFSUploadResult> {
 		if (!this.apiSecret) {
 			throw new Error('Pinata API secret is required');
 		}
 
+		// Using fetch API for compatibility (modern Pinata SDK uses fetch internally)
 		const formData = new FormData();
 		formData.append('file', file);
 
@@ -94,7 +95,7 @@ export class IPFSService {
 		}
 
 		formData.append('pinataOptions', JSON.stringify({
-			cidVersion: 0
+			cidVersion: 1 // Using CIDv1 for better compatibility
 		}));
 
 		const response = await fetch('https://api.pinata.cloud/pinning/pinFileToIPFS', {

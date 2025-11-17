@@ -5,12 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Copy, ExternalLink, Settings, Grid, List } from "lucide-react";
 import dynamic from "next/dynamic";
+import { AccountInfo } from "@/components/account-info";
 
-// Lazy load heavy Web3 components
-const AccountInfo = dynamic(() => import("@/components/account-info.dedot").then(mod => ({ default: mod.AccountInfo })), {
-	ssr: false,
-	loading: () => <div className="w-32 h-8 bg-gray-200 rounded animate-pulse"></div>
-});
+// EVM-compatible AccountInfo component (no longer needs lazy loading)
 
 interface UserMusicNFT {
 	id: string;
@@ -144,7 +141,7 @@ export function ProfilePage() {
 					<div className="flex-1 space-y-2">
 						<h1 className="text-2xl sm:text-3xl font-bold text-gray-900">🎵 Music Producer</h1>
 						<div className="flex items-center space-x-2 text-gray-600">
-							<AccountInfo address={userAddress} />
+							<AccountInfo />
 							<Button variant="ghost" size="sm">
 								<Copy className="h-4 w-4" />
 							</Button>

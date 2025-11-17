@@ -10,13 +10,13 @@ export const HomePage = memo(function HomePage() {
 			<section className="relative">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16">
 					<div className="text-center">
-						<h1 className="text-4xl sm:text-6xl font-bold text-gray-900 mb-6">
+						<h1 className="text-4xl sm:text-6xl font-bold mb-6">
 							🎵 Discover, Create, and Trade
-							<span className="block text-blue-600">Music NFTs on Polkadot</span>
+							<span className="block text-primary">Music NFTs on Moonbeam</span>
 						</h1>
-						<p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-							DOBA is a modern music NFT marketplace built with polkadot-ui components,
-							offering seamless minting, trading, and streaming on Substrate chains.
+						<p className="text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
+							DOBA is a modern music NFT marketplace built on Moonbase Alpha,
+							offering seamless ERC-721 minting with EIP-2981 royalties, trading, and streaming.
 						</p>
 						<div className="flex flex-col sm:flex-row gap-4 justify-center">
 							<Button asChild size="lg" className="text-lg px-8">
@@ -37,11 +37,11 @@ export const HomePage = memo(function HomePage() {
 			<section className="py-20 bg-gray-50">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 					<div className="text-center mb-16">
-						<h2 className="text-3xl font-bold text-gray-900 mb-4">
+						<h2 className="text-3xl font-bold mb-4">
 							Why Choose DOBA?
 						</h2>
-						<p className="text-lg text-gray-600 max-w-2xl mx-auto">
-							Built on Polkadot with cutting-edge technology and user experience in mind
+						<p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+							Built on Moonbeam with EVM compatibility and Polkadot&apos;s security
 						</p>
 					</div>
 
@@ -50,39 +50,39 @@ export const HomePage = memo(function HomePage() {
 							<div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
 								<Palette className="h-8 w-8 text-blue-600" />
 							</div>
-							<h4 className="text-lg font-semibold text-gray-900 mb-2">Easy Creation</h4>
-							<p className="text-gray-600">
-								Mint music NFTs with just a few clicks. Upload your tracks, add metadata, and mint on Substrate.
+							<h4 className="text-lg font-semibold mb-2">Easy Creation</h4>
+							<p className="text-muted-foreground">
+								Mint music NFTs with just a few clicks. Upload your tracks, add metadata, and mint ERC-721 tokens.
 							</p>
 						</div>
 
 						<div className="text-center">
-							<div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+							<div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full mb-4">
 								<Shield className="h-8 w-8 text-green-600" />
 							</div>
-							<h3 className="text-xl font-semibold text-gray-900 mb-2">Secure Trading</h3>
-							<p className="text-gray-600">
-								Built on Polkadot&apos;s secure infrastructure with smart contract safety.
+							<h3 className="text-xl font-semibold mb-2">Secure Trading</h3>
+							<p className="text-muted-foreground">
+								Built on Moonbeam&apos;s EVM with Polkadot security and OpenZeppelin contracts.
 							</p>
 						</div>
 
 						<div className="text-center">
-							<div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
-								<Zap className="h-8 w-8 text-black" />
+							<div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full mb-4">
+								<Zap className="h-8 w-8" />
 							</div>
-							<h4 className="text-lg font-semibold text-gray-900 mb-2">Lightning Fast</h4>
-							<p className="text-gray-600">
-								Lightning-fast transactions with low fees powered by Substrate technology.
+							<h4 className="text-lg font-semibold mb-2">EIP-2981 Royalties</h4>
+							<p className="text-muted-foreground">
+								Automatic royalty payments on secondary sales with standard marketplace integration.
 							</p>
 						</div>
 
 						<div className="text-center">
-							<div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 rounded-full mb-4">
+							<div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 dark:bg-orange-900/20 rounded-full mb-4">
 								<Globe className="h-8 w-8 text-orange-600" />
 							</div>
-							<h3 className="text-xl font-semibold text-gray-900 mb-2">Cross-Chain Ready</h3>
-							<p className="text-gray-600">
-								Built for the multi-chain future with Polkadot&apos;s interoperability.
+							<h3 className="text-xl font-semibold mb-2">Cross-Chain Ready</h3>
+							<p className="text-muted-foreground">
+								Ethereum-compatible with Polkadot parachain security and cross-chain capabilities.
 							</p>
 						</div>
 					</div>
@@ -110,8 +110,8 @@ export const HomePage = memo(function HomePage() {
 						].map((track) => (
 							<div key={track.id} className="bg-white rounded-xl shadow-sm border overflow-hidden hover:shadow-md transition-shadow">
 								<div className={`aspect-square relative flex items-center justify-center ${track.id === 1 ? "bg-gradient-to-br from-gray-800 to-black" :
-										track.id === 2 ? "bg-gradient-to-br from-blue-400 to-cyan-600" :
-											"bg-gradient-to-br from-pink-400 to-red-600"
+									track.id === 2 ? "bg-gradient-to-br from-blue-400 to-cyan-600" :
+										"bg-gradient-to-br from-pink-400 to-red-600"
 									}`}>
 									<div className="absolute inset-0 bg-black bg-opacity-20 flex items-center justify-center">
 										<div className="text-white text-4xl">🎵</div>

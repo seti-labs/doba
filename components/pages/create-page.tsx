@@ -5,14 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Upload, X, Plus, Info } from "lucide-react";
+import { Upload, X, Plus, Info, CheckCircle2, AlertCircle } from "lucide-react";
 import dynamic from "next/dynamic";
+import { AddressInput } from "@/components/address-input";
+import { useEthereum } from "@/lib/ethereum-provider";
+import { useMintMusicContract } from "@/hooks/use-mint-music-contract";
+import { createIPFSService, validateFileForUpload, validateCoverArt, type NFTMetadata } from "@/lib/ipfs";
 
-// Lazy load heavy Web3 components
-const AddressInput = dynamic(() => import("@/components/address-input.dedot").then(mod => ({ default: mod.AddressInput })), {
-	ssr: false,
-	loading: () => <Input placeholder="Loading address input..." disabled />
-});
+// Lazy load heavy Web3 components if needed
+// (AddressInput is now a simple EVM-compatible component)
 
 interface NFTAttribute {
 	id: string;
@@ -61,9 +62,18 @@ const initialFormData: NFTFormData = {
 };
 
 export function CreatePage() {
+	const { account, isConnected } = useEthereum();
+	const { mint } = useMintMusicContract();
 	const [formData, setFormData] = useState<NFTFormData>(initialFormData);
 	const [isUploading, setIsUploading] = useState(false);
 	const [currentAttribute, setCurrentAttribute] = useState({ trait_type: "", value: "" });
+	const [mintingProgress, setMintingProgress] = useState<{
+		step: 'idle' | 'uploading-audio' | 'uploading-cover' | 'uploading-metadata' | 'minting' | 'success' | 'error';
+		message: string;
+		transactionHash?: string;
+		tokenId?: string;
+		metadataUrl?: string;
+	}>({ step: 'idle', message: '' });
 
 	// Handle audio file upload
 	const handleAudioUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
@@ -181,41 +191,123 @@ export function CreatePage() {
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 
+		// Validation
+		if (!isConnected || !account) {
+			setMintingProgress({ step: 'error', message: 'Please connect your wallet first' });
+			return;
+		}
+
 		if (!formData.audioFile) {
-			alert("Please upload an audio file");
+			setMintingProgress({ step: 'error', message: 'Please upload an audio file' });
 			return;
 		}
 
 		if (!formData.name.trim()) {
-			alert("Please provide a name for your music NFT");
+			setMintingProgress({ step: 'error', message: 'Please enter a track name' });
 			return;
 		}
 
-		if (!formData.artist.trim()) {
-			alert("Please provide the artist name");
+		// Validate audio file
+		const audioValidation = validateFileForUpload(formData.audioFile);
+		if (!audioValidation.valid) {
+			setMintingProgress({ step: 'error', message: audioValidation.error || 'Invalid audio file' });
 			return;
+		}
+
+		// Validate cover art if provided
+		if (formData.coverArt) {
+			const coverValidation = validateCoverArt(formData.coverArt);
+			if (!coverValidation.valid) {
+				setMintingProgress({ step: 'error', message: coverValidation.error || 'Invalid cover art' });
+				return;
+			}
 		}
 
 		setIsUploading(true);
+		setMintingProgress({ step: 'idle', message: '' });
 
 		try {
-			// In a real implementation, this would:
-			// 1. Upload image to IPFS (Pinata/Web3.Storage)
-			// 2. Create metadata JSON
-			// 3. Upload metadata to IPFS
-			// 4. Call smart contract to mint NFT
+			// Initialize IPFS service
+			const ipfsService = createIPFSService();
 
-			console.log("Minting NFT with data:", formData);
+			// Step 1: Upload audio file to IPFS
+			setMintingProgress({ step: 'uploading-audio', message: 'Uploading audio to IPFS...' });
+			const audioResult = await ipfsService.uploadFile(formData.audioFile, `${formData.name} - Audio`);
+			console.log('Audio uploaded:', audioResult);
 
-			// Simulate API call
-			await new Promise(resolve => setTimeout(resolve, 2000));
+			// Step 2: Upload cover art if provided
+			let coverArtResult;
+			if (formData.coverArt) {
+				setMintingProgress({ step: 'uploading-cover', message: 'Uploading cover art to IPFS...' });
+				coverArtResult = await ipfsService.uploadFile(formData.coverArt, `${formData.name} - Cover Art`);
+				console.log('Cover art uploaded:', coverArtResult);
+			}
 
-			alert("NFT minted successfully!");
-			setFormData(initialFormData);
+			// Step 3: Create and upload metadata
+			setMintingProgress({ step: 'uploading-metadata', message: 'Creating metadata...' });
 
-		} catch (error) {
-			console.error("Minting failed:", error);
-			alert("Failed to mint NFT. Please try again.");
+			const attributes = formData.attributes.map(attr => ({
+				trait_type: attr.trait_type,
+				value: attr.value
+			}));
+
+			// Add audio-specific attributes
+			if (formData.genre) attributes.push({ trait_type: 'Genre', value: formData.genre });
+			if (formData.artist) attributes.push({ trait_type: 'Artist', value: formData.artist });
+			if (formData.album) attributes.push({ trait_type: 'Album', value: formData.album });
+			if (formData.year) attributes.push({ trait_type: 'Year', value: formData.year });
+			if (formData.duration) attributes.push({ trait_type: 'Duration', value: `${Math.floor(formData.duration / 60)}:${(formData.duration % 60).toString().padStart(2, '0')}` });
+
+			const metadata: NFTMetadata = {
+				name: formData.name,
+				description: formData.description,
+				audio: audioResult.url,
+				image: coverArtResult?.url,
+				attributes,
+				duration: formData.duration,
+				genre: formData.genre,
+				artist: formData.artist,
+				album: formData.album,
+				year: formData.year ? parseInt(formData.year) : undefined,
+				external_url: `${window.location.origin}/nft/${encodeURIComponent(formData.name)}`
+			};
+
+			const metadataResult = await ipfsService.uploadMetadata(metadata);
+			console.log('Metadata uploaded:', metadataResult);
+
+			// Step 4: Mint NFT on-chain
+			setMintingProgress({
+				step: 'minting',
+				message: 'Minting NFT on Moonbase Alpha...',
+				metadataUrl: metadataResult.gateway
+			});
+
+			const mintResult = await mint(formData.royaltyRecipient || account);
+
+			if (mintResult.success) {
+				setMintingProgress({
+					step: 'success',
+					message: 'NFT minted successfully!',
+					transactionHash: mintResult.transactionHash,
+					tokenId: mintResult.tokenId,
+					metadataUrl: metadataResult.gateway
+				});
+
+				// Reset form after 5 seconds
+				setTimeout(() => {
+					setFormData(initialFormData);
+					setMintingProgress({ step: 'idle', message: '' });
+				}, 5000);
+			} else {
+				throw new Error(mintResult.error || 'Minting failed');
+			}
+
+		} catch (error: any) {
+			console.error('Minting failed:', error);
+			setMintingProgress({
+				step: 'error',
+				message: error.message || 'Failed to mint NFT. Please try again.'
+			});
 		} finally {
 			setIsUploading(false);
 		}
@@ -570,30 +662,90 @@ export function CreatePage() {
 							</div>
 
 							<div>
-								<Label>Royalty Recipient</Label>
-								<p className="text-sm text-gray-600 mb-2">
-									Address that will receive royalty payments
-								</p>
 								<AddressInput
+									label="Royalty Recipient"
 									value={formData.royaltyRecipient}
 									onChange={(value) => setFormData(prev => ({ ...prev, royaltyRecipient: value }))}
-									format="both"
+									placeholder="0x..."
 								/>
+								<p className="text-sm text-gray-600 mt-1">
+									Address that will receive royalty payments
+								</p>
 							</div>
 						</div>
 					</div>
 				</div>
 
-				{/* Submit Button */}
-				<div className="flex justify-end pt-6 border-t">
-					<Button
-						type="submit"
-						size="lg"
-						disabled={isUploading || !formData.audioFile || !formData.name}
-						className="px-8"
-					>
-						{isUploading ? "Creating NFT..." : "Create NFT"}
-					</Button>
+				{/* Submit Button and Progress */}
+				<div className="space-y-4 pt-6 border-t">
+					{/* Progress indicator */}
+					{mintingProgress.step !== 'idle' && (
+						<div className={`p-4 rounded-lg ${mintingProgress.step === 'success' ? 'bg-green-50 border border-green-200' :
+								mintingProgress.step === 'error' ? 'bg-red-50 border border-red-200' :
+									'bg-blue-50 border border-blue-200'
+							}`}>
+							<div className="flex items-start space-x-3">
+								{mintingProgress.step === 'success' && <CheckCircle2 className="w-5 h-5 text-green-600 mt-0.5" />}
+								{mintingProgress.step === 'error' && <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />}
+								{!['success', 'error', 'idle'].includes(mintingProgress.step) && (
+									<div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mt-0.5" />
+								)}
+								<div className="flex-1">
+									<p className={`font-medium ${mintingProgress.step === 'success' ? 'text-green-900' :
+											mintingProgress.step === 'error' ? 'text-red-900' :
+												'text-blue-900'
+										}`}>
+										{mintingProgress.message}
+									</p>
+									{mintingProgress.transactionHash && (
+										<a
+											href={`https://moonbase.moonscan.io/tx/${mintingProgress.transactionHash}`}
+											target="_blank"
+											rel="noopener noreferrer"
+											className="text-sm text-blue-600 hover:underline mt-1 block"
+										>
+											View on Moonscan →
+										</a>
+									)}
+									{mintingProgress.tokenId && (
+										<p className="text-sm text-green-700 mt-1">
+											Token ID: #{mintingProgress.tokenId}
+										</p>
+									)}
+									{mintingProgress.metadataUrl && (
+										<a
+											href={mintingProgress.metadataUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											className="text-sm text-blue-600 hover:underline mt-1 block"
+										>
+											View Metadata on IPFS →
+										</a>
+									)}
+								</div>
+							</div>
+						</div>
+					)}
+
+					{/* Wallet connection warning */}
+					{!isConnected && (
+						<div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+							<p className="text-sm text-yellow-800">
+								⚠️ Please connect your MetaMask wallet to mint NFTs
+							</p>
+						</div>
+					)}
+
+					<div className="flex justify-end">
+						<Button
+							type="submit"
+							size="lg"
+							disabled={isUploading || !formData.audioFile || !formData.name || !isConnected}
+							className="px-8"
+						>
+							{isUploading ? "Creating NFT..." : "Create NFT"}
+						</Button>
+					</div>
 				</div>
 			</form>
 		</div>
