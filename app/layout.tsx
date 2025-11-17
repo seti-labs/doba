@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { PolkadotProvider } from "@/lib/polkadot-provider.dedot";
+import { EthereumProvider, MOONBASE_ALPHA } from "@/lib/ethereum-provider";
 import { Providers } from "@/components/providers";
 
 const geistSans = Geist({
@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DOBA - Music NFT Marketplace on Polkadot",
-  description: "A modern music NFT marketplace built with polkadot-ui components, featuring minting, streaming, and trading of music on Substrate chains.",
-  keywords: ["Music NFT", "Marketplace", "Audio", "Polkadot", "Substrate", "Web3", "Blockchain", "Music"],
+  title: "DOBA - Music NFT Marketplace on Moonbeam",
+  description: "A modern music NFT marketplace built on Moonbase Alpha featuring ERC-721 music NFTs with EIP-2981 royalties, minting, streaming, and trading.",
+  keywords: ["Music NFT", "Marketplace", "Audio", "Moonbeam", "Moonbase Alpha", "EVM", "Ethereum", "Web3", "Blockchain", "Music"],
 };
 
 export default function RootLayout({
@@ -31,9 +31,9 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
         <Providers>
-          <PolkadotProvider defaultNetworkId="paseo">
+          <EthereumProvider defaultNetwork={MOONBASE_ALPHA}>
             {children}
-          </PolkadotProvider>
+          </EthereumProvider>
         </Providers>
       </body>
     </html>
