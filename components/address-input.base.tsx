@@ -190,7 +190,7 @@ export const AddressInputBase = forwardRef(function AddressInputBase<
   const searchResultIdentity =
     selectedFromSearch && validationResult?.isValid
       ? identitySearch.data?.find((result) => result.address === inputValue)
-          ?.identity
+        ?.identity
       : null;
 
   // Combined identity data - use search result if available, otherwise polkadot identity
@@ -439,11 +439,11 @@ export const AddressInputBase = forwardRef(function AddressInputBase<
             "mb-2",
             showIdenticon && validationResult?.isValid && "pl-10",
             inputValue.trim() &&
-              validationResult?.isValid === false &&
-              "border-red-500 focus:border-red-500",
+            validationResult?.isValid === false &&
+            "border-red-500 focus:border-red-500",
             inputValue.trim() &&
-              validationResult?.isValid === true &&
-              "focus:border-green-500",
+            validationResult?.isValid === true &&
+            "focus:border-green-500",
             className
           )}
           {...props}
@@ -525,7 +525,7 @@ export const AddressInputBase = forwardRef(function AddressInputBase<
                             size={24}
                             theme={
                               validateAddress(result.address, format).type ===
-                              "eth"
+                                "eth"
                                 ? "ethereum"
                                 : identiconTheme
                             }
@@ -779,7 +779,7 @@ export function AddressInputSkeleton({
     <div className="space-y-1 w-full">
       <div className="relative">
         <Input
-          onChange={() => {}}
+          onChange={() => { }}
           placeholder={placeholder || "Enter address"}
           className="mb-2"
           disabled
